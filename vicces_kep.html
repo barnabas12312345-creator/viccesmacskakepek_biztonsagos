@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cool Animation Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Courier New', monospace;
+            background-color: #000;
+            color: #0f0;
+            overflow: hidden;
+            height: 100vh;
+            position: relative;
+        }
+        
+        .background-image {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://i.imgur.com/5X8yQZl.png') center/cover no-repeat;
+            opacity: 0.1;
+            z-index: 1;
+        }
+        
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.5s ease;
+        }
+        
+        .logo {
+            width: 60%;
+            max-width: 400px;
+            margin-bottom: 30px;
+            filter: drop-shadow(0 0 10px #0f0);
+            opacity: 0.8;
+        }
+        
+        .countdown {
+            font-size: 80px;
+            font-weight: bold;
+            color: #f00;
+            text-shadow: 0 0 20px #f00;
+            animation: pulse 1s infinite;
+        }
+        
+        .message {
+            font-size: 24px;
+            margin-top: 20px;
+            color: #fff;
+            text-align: center;
+            padding: 0 20px;
+        }
+        
+        .sub-message {
+            font-size: 18px;
+            color: #0ff;
+            margin-top: 15px;
+            opacity: 0.8;
+        }
+        
+        .progress-bar {
+            width: 60%;
+            height: 15px;
+            background-color: #333;
+            margin: 40px auto;
+            position: relative;
+            border: 1px solid #0f0;
+        }
+        
+        .progress {
+            height: 100%;
+            background-color: #0f0;
+            width: 0%;
+            transition: width 0.3s;
+            box-shadow: 0 0 10px #0f0;
+        }
+        
+        .status {
+            color: #0ff;
+            margin-top: 10px;
+            font-size: 16px;
+            text-align: center;
+        }
+        
+        .warning {
+            position: absolute;
+            bottom: 30px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            color: #f0f;
+            font-size: 16px;
+            animation: blink 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .start-button {
+            padding: 15px 30px;
+            background: #0f0;
+            color: #000;
+            border: none;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+        
+        .start-button:hover {
+            background: #0ff;
+            box-shadow: 0 0 15px #0ff;
+        }
+    </style>
+</head>
+<body>
+    <div class="background-image"></div>
+    
+    <div class="overlay" id="main-overlay">
+        <img src="https://i.imgur.com/5X8yQZl.png" alt="Animation Demo" class="logo">
+        
+        <div class="message">Interaktív Animáció Demó</div>
+        <div class="sub-message">Kattints a gombra az indításhoz!</div>
+        
+        <button class="start-button" id="start-btn">Indítás</button>
+    </div>
+    
+    <div class="overlay hidden" id="hacker-overlay">
+        <img src="https://i.imgur.com/5X8yQZl.png" alt="Animation Demo" class="logo">
+        
+        <div class="countdown" id="timer">20:00</div>
+        <div class="message">FIGYELEM! RENDSZER MEGTÁMADETT!</div>
+        <div class="sub-message">20 percen belül jelszót kell megadnod, különben az összes adatod törlődik!</div>
+        
+        <div class="progress-bar">
+            <div class="progress" id="progress"></div>
+        </div>
+        <div class="status" id="status">Folyamat: Jelszó feltörése... 0%</div>
+        
+        <div class="warning">
+            ⚠️ FIGYELEM: Ha kilépsz most, az adatok elvesznek! ⚠️
+        </div>
+    </div>
+    
+    <script>
+        // Start button click handler
+        document.getElementById('start-btn').addEventListener('click', function() {
+            document.getElementById('main-overlay').classList.add('hidden');
+            document.getElementById('hacker-overlay').classList.remove('hidden');
+            
+            // Try to request fullscreen (might be blocked by browser)
+            try {
+                if (document.documentElement.requestFullscreen) {
+                    document.documentElement.requestFullscreen();
+                } else if (document.documentElement.webkitRequestFullscreen) {
+                    document.documentElement.webkitRequestFullscreen();
+                } else if (document.documentElement.msRequestFullscreen) {
+                    document.documentElement.msRequestFullscreen();
+                }
+            } catch (e) {
+                // Ignore errors
+            }
+            
+            // Start countdown and simulation
+            startSimulation();
+        });
+        
+        function startSimulation() {
+            let timeLeft = 20 * 60; // 20 perc másodper
